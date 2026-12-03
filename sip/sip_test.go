@@ -17,7 +17,6 @@ package sip
 import (
 	"fmt"
 	"net/netip"
-	"regexp"
 	"strconv"
 	"testing"
 	"time"
@@ -759,7 +758,6 @@ func TestEvaluateDispatchRule(t *testing.T) {
 	const caller = "+15551234567"
 	const callee = "+3333"
 	const prefix = "testPrefix"
-	var quotedCaller = regexp.QuoteMeta(caller)
 
 	req := &rpc.EvaluateSIPDispatchRulesRequest{
 		SipCallId:     "call-id",
@@ -876,6 +874,7 @@ func TestEvaluateDispatchRule(t *testing.T) {
 		}
 	})
 	t.Run("Individual", func(t *testing.T) {
+		// HappyRobot fork: room names use a guid in place of the caller number.
 		t.Run("minimal", func(t *testing.T) {
 			testDR := livekit.SIPDispatchRuleInfo{
 				SipDispatchRuleId: "rule",
@@ -884,7 +883,8 @@ func TestEvaluateDispatchRule(t *testing.T) {
 			res, err := EvaluateDispatchRule(projectID, tr, &testDR, req)
 			require.NoError(t, err)
 			require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
-			require.Equal(t, caller, res.RoomName, "room name should be from")
+			require.NotContains(t, res.RoomName, caller, "room name must not leak the caller phone number")
+			require.Regexp(t, `^[a-zA-Z0-9]+$`, res.RoomName, "room name should be a single guid")
 		})
 		t.Run("only prefix", func(t *testing.T) {
 			testDR := livekit.SIPDispatchRuleInfo{
@@ -894,7 +894,8 @@ func TestEvaluateDispatchRule(t *testing.T) {
 			res, err := EvaluateDispatchRule(projectID, tr, &testDR, req)
 			require.NoError(t, err)
 			require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
-			require.Equal(t, prefix+"_"+caller, res.RoomName)
+			require.NotContains(t, res.RoomName, caller, "room name must not leak the caller phone number")
+			require.Regexp(t, `^`+prefix+`_[a-zA-Z0-9]+$`, res.RoomName, "room name should be prefix_guid")
 		})
 		t.Run("only randomize", func(t *testing.T) {
 			testDR := livekit.SIPDispatchRuleInfo{
@@ -904,7 +905,8 @@ func TestEvaluateDispatchRule(t *testing.T) {
 			res, err := EvaluateDispatchRule(projectID, tr, &testDR, req)
 			require.NoError(t, err)
 			require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
-			require.Regexp(t, `^`+regexp.QuoteMeta(caller)+`_[a-zA-Z0-9]+$`, res.RoomName, "room name should be from_guid")
+			require.NotContains(t, res.RoomName, caller, "room name must not leak the caller phone number")
+			require.Regexp(t, `^[a-zA-Z0-9]+_[a-zA-Z0-9]+$`, res.RoomName, "room name should be guid_guid")
 		})
 		t.Run("only pin", func(t *testing.T) {
 			testDR := livekit.SIPDispatchRuleInfo{
@@ -924,7 +926,8 @@ func TestEvaluateDispatchRule(t *testing.T) {
 			res, err := EvaluateDispatchRule(projectID, tr, &testDR, req)
 			require.NoError(t, err)
 			require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
-			require.Regexp(t, `^`+prefix+`_`+quotedCaller+`_[a-zA-Z0-9]+$`, res.RoomName, "room name should be prefix_from_guid")
+			require.NotContains(t, res.RoomName, caller, "room name must not leak the caller phone number")
+			require.Regexp(t, `^`+prefix+`_[a-zA-Z0-9]+_[a-zA-Z0-9]+$`, res.RoomName, "room name should be prefix_guid_guid")
 		})
 		t.Run("prefix and pin", func(t *testing.T) {
 			testDR := livekit.SIPDispatchRuleInfo{
@@ -958,6 +961,33 @@ func TestEvaluateDispatchRule(t *testing.T) {
 			require.Empty(t, res.RoomName, "implementation does not set RoomName when returning REQUEST_PIN")
 		})
 	})
+}
+
+// HappyRobot fork: an individual-dispatch room name keeps the prefix and never
+// contains the caller's phone number.
+func TestHRIndividualRoomNameOmitsCallerNumber(t *testing.T) {
+	const caller = "+15551234567"
+	const prefix = "hrprefix"
+	req := &rpc.EvaluateSIPDispatchRulesRequest{
+		CallingNumber: caller,
+		CalledNumber:  "+3333",
+	}
+	tr := &livekit.SIPInboundTrunkInfo{SipTrunkId: "trunk"}
+	dr := &livekit.SIPDispatchRuleInfo{
+		SipDispatchRuleId: "rule",
+		Rule: &livekit.SIPDispatchRule{
+			Rule: &livekit.SIPDispatchRule_DispatchRuleIndividual{
+				DispatchRuleIndividual: &livekit.SIPDispatchRuleIndividual{
+					RoomPrefix: prefix,
+				},
+			},
+		},
+	}
+	res, err := EvaluateDispatchRule("p_123", tr, dr, req)
+	require.NoError(t, err)
+	require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
+	require.NotContains(t, res.RoomName, caller, "HR: individual room name must not leak the caller phone number")
+	require.Regexp(t, `^`+prefix+`_`, res.RoomName, "room name should start with the configured prefix")
 }
 
 func TestEvaluateDispatchRuleMediaConfig(t *testing.T) {
