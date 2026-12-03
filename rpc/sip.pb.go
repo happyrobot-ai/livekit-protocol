@@ -730,9 +730,9 @@ const file_rpc_sip_proto_rawDesc = "" +
 	"\x06status\x18\x02 \x01(\x0e2\x1a.livekit.SIPTransferStatusR\x06status\x122\n" +
 	"\x06reason\x18\x03 \x01(\x0e2\x1a.livekit.SIPTransferReasonR\x06reason\x121\n" +
 	"\n" +
-	"sip_status\x18\x04 \x01(\v2\x12.livekit.SIPStatusR\tsipStatus2\x8d\x02\n" +
-	"\vSIPInternal\x12s\n" +
-	"\x14CreateSIPParticipant\x12(.rpc.InternalCreateSIPParticipantRequest\x1a).rpc.InternalCreateSIPParticipantResponse\"\x06\xb2\x89\x01\x02\x10\x01\x12\x88\x01\n" +
+	"sip_status\x18\x04 \x01(\v2\x12.livekit.SIPStatusR\tsipStatus2\x8f\x02\n" +
+	"\vSIPInternal\x12u\n" +
+	"\x14CreateSIPParticipant\x12(.rpc.InternalCreateSIPParticipantRequest\x1a).rpc.InternalCreateSIPParticipantResponse\"\b\xb2\x89\x01\x04\x10\x010\x01\x12\x88\x01\n" +
 	"\x16TransferSIPParticipant\x12*.rpc.InternalTransferSIPParticipantRequest\x1a+.rpc.InternalTransferSIPParticipantResponse\"\x15\xb2\x89\x01\x11\x10\x01\x1a\r\x12\vsip_call_idB!Z\x1fgithub.com/livekit/protocol/rpcb\x06proto3"
 
 var (
