@@ -26,6 +26,7 @@ import "rpc/io.proto";
 
 service SIPInternal {
   rpc CreateSIPParticipant(InternalCreateSIPParticipantRequest) returns (InternalCreateSIPParticipantResponse) {
+    option (psrpc.options).affinity_func = true;
     option (psrpc.options).topics = true;
   };
   rpc TransferSIPParticipant(InternalTransferSIPParticipantRequest) returns (InternalTransferSIPParticipantResponse) {
