@@ -60,8 +60,11 @@ type WebhookEvent struct {
 	NumDropped int32 `protobuf:"varint,11,opt,name=num_dropped,json=numDropped,proto3" json:"num_dropped,omitempty"`
 	// set when event is room_finished
 	RoomEndReason RoomEndReason `protobuf:"varint,13,opt,name=room_end_reason,json=roomEndReason,proto3,enum=livekit.RoomEndReason" json:"room_end_reason,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// HappyRobot fork-private (100+): set when event is sip_transfer_ended.
+	// Was field 12 on the v1.45.9 fork; upstream now uses 12 for job.
+	SipTransferInfo *SIPTransferInfo `protobuf:"bytes,100,opt,name=sip_transfer_info,json=sipTransferInfo,proto3" json:"sip_transfer_info,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *WebhookEvent) Reset() {
@@ -172,11 +175,18 @@ func (x *WebhookEvent) GetRoomEndReason() RoomEndReason {
 	return RoomEndReason_ROOM_END_UNKNOWN
 }
 
+func (x *WebhookEvent) GetSipTransferInfo() *SIPTransferInfo {
+	if x != nil {
+		return x.SipTransferInfo
+	}
+	return nil
+}
+
 var File_livekit_webhook_proto protoreflect.FileDescriptor
 
 const file_livekit_webhook_proto_rawDesc = "" +
 	"\n" +
-	"\x15livekit_webhook.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14livekit_egress.proto\x1a\x15livekit_ingress.proto\x1a\x13livekit_agent.proto\"\xd0\x03\n" +
+	"\x15livekit_webhook.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14livekit_egress.proto\x1a\x15livekit_ingress.proto\x1a\x13livekit_agent.proto\x1a\x11livekit_sip.proto\"\x96\x04\n" +
 	"\fWebhookEvent\x12\x14\n" +
 	"\x05event\x18\x01 \x01(\tR\x05event\x12!\n" +
 	"\x04room\x18\x02 \x01(\v2\r.livekit.RoomR\x04room\x12:\n" +
@@ -192,7 +202,8 @@ const file_livekit_webhook_proto_rawDesc = "" +
 	"created_at\x18\a \x01(\x03R\tcreatedAt\x12#\n" +
 	"\vnum_dropped\x18\v \x01(\x05B\x02\x18\x01R\n" +
 	"numDropped\x12>\n" +
-	"\x0froom_end_reason\x18\r \x01(\x0e2\x16.livekit.RoomEndReasonR\rroomEndReasonBFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
+	"\x0froom_end_reason\x18\r \x01(\x0e2\x16.livekit.RoomEndReasonR\rroomEndReason\x12D\n" +
+	"\x11sip_transfer_info\x18d \x01(\v2\x18.livekit.SIPTransferInfoR\x0fsipTransferInfoBFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
 
 var (
 	file_livekit_webhook_proto_rawDescOnce sync.Once
@@ -216,6 +227,7 @@ var file_livekit_webhook_proto_goTypes = []any{
 	(*TrackInfo)(nil),       // 5: livekit.TrackInfo
 	(*Job)(nil),             // 6: livekit.Job
 	(RoomEndReason)(0),      // 7: livekit.RoomEndReason
+	(*SIPTransferInfo)(nil), // 8: livekit.SIPTransferInfo
 }
 var file_livekit_webhook_proto_depIdxs = []int32{
 	1, // 0: livekit.WebhookEvent.room:type_name -> livekit.Room
@@ -225,11 +237,12 @@ var file_livekit_webhook_proto_depIdxs = []int32{
 	5, // 4: livekit.WebhookEvent.track:type_name -> livekit.TrackInfo
 	6, // 5: livekit.WebhookEvent.job:type_name -> livekit.Job
 	7, // 6: livekit.WebhookEvent.room_end_reason:type_name -> livekit.RoomEndReason
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	8, // 7: livekit.WebhookEvent.sip_transfer_info:type_name -> livekit.SIPTransferInfo
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_livekit_webhook_proto_init() }
@@ -241,6 +254,7 @@ func file_livekit_webhook_proto_init() {
 	file_livekit_egress_proto_init()
 	file_livekit_ingress_proto_init()
 	file_livekit_agent_proto_init()
+	file_livekit_sip_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
