@@ -1460,7 +1460,7 @@ func (x ServerInfo_Edition) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ServerInfo_Edition.Descriptor instead.
 func (ServerInfo_Edition) EnumDescriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{35, 0}
+	return file_livekit_models_proto_rawDescGZIP(), []int{36, 0}
 }
 
 type ClientInfo_SDK int32
@@ -1548,7 +1548,7 @@ func (x ClientInfo_SDK) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ClientInfo_SDK.Descriptor instead.
 func (ClientInfo_SDK) EnumDescriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{36, 0}
+	return file_livekit_models_proto_rawDescGZIP(), []int{37, 0}
 }
 
 // Optional capabilities advertised by the client at connect time. The SFU
@@ -1601,7 +1601,7 @@ func (x ClientInfo_Capability) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ClientInfo_Capability.Descriptor instead.
 func (ClientInfo_Capability) EnumDescriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{36, 1}
+	return file_livekit_models_proto_rawDescGZIP(), []int{37, 1}
 }
 
 // enum for operation types (specific to TextHeader)
@@ -1654,7 +1654,7 @@ func (x DataStream_OperationType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DataStream_OperationType.Descriptor instead.
 func (DataStream_OperationType) EnumDescriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48, 0}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49, 0}
 }
 
 // The compression type of the whole data stream
@@ -1704,7 +1704,7 @@ func (x DataStream_CompressionType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DataStream_CompressionType.Descriptor instead.
 func (DataStream_CompressionType) EnumDescriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48, 1}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49, 1}
 }
 
 type Pagination struct {
@@ -3488,6 +3488,7 @@ type DataPacket struct {
 	//	*DataPacket_StreamChunk
 	//	*DataPacket_StreamTrailer
 	//	*DataPacket_EncryptedPacket
+	//	*DataPacket_SipInfo
 	Value isDataPacket_Value `protobuf_oneof:"value"`
 	// sequence number of reliable packet
 	Sequence uint32 `protobuf:"varint,16,opt,name=sequence,proto3" json:"sequence,omitempty"`
@@ -3674,6 +3675,15 @@ func (x *DataPacket) GetEncryptedPacket() *EncryptedPacket {
 	return nil
 }
 
+func (x *DataPacket) GetSipInfo() *SipInfo {
+	if x != nil {
+		if x, ok := x.Value.(*DataPacket_SipInfo); ok {
+			return x.SipInfo
+		}
+	}
+	return nil
+}
+
 func (x *DataPacket) GetSequence() uint32 {
 	if x != nil {
 		return x.Sequence
@@ -3745,6 +3755,12 @@ type DataPacket_EncryptedPacket struct {
 	EncryptedPacket *EncryptedPacket `protobuf:"bytes,18,opt,name=encrypted_packet,json=encryptedPacket,proto3,oneof"`
 }
 
+type DataPacket_SipInfo struct {
+	// HappyRobot fork-private fields use 100+ to avoid colliding with upstream
+	// additions to this oneof when the fork is rebased (APP-4619).
+	SipInfo *SipInfo `protobuf:"bytes,100,opt,name=sip_info,json=sipInfo,proto3,oneof"`
+}
+
 func (*DataPacket_User) isDataPacket_Value() {}
 
 func (*DataPacket_Speaker) isDataPacket_Value() {}
@@ -3770,6 +3786,8 @@ func (*DataPacket_StreamChunk) isDataPacket_Value() {}
 func (*DataPacket_StreamTrailer) isDataPacket_Value() {}
 
 func (*DataPacket_EncryptedPacket) isDataPacket_Value() {}
+
+func (*DataPacket_SipInfo) isDataPacket_Value() {}
 
 type EncryptedPacket struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
@@ -4311,6 +4329,64 @@ func (x *SipDTMF) GetDigit() string {
 	return ""
 }
 
+// SipInfo carries an arbitrary payload to be relayed to the remote SIP party
+// as a SIP INFO request on the active call dialog (e.g. RingCX IVA bot updates
+// published as application/json, including a final {"final": true} payload).
+type SipInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// MIME type of the body, e.g. "application/json". Sent as the SIP INFO
+	// Content-Type header.
+	ContentType string `protobuf:"bytes,1,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	// Raw body of the SIP INFO request.
+	Body          []byte `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SipInfo) Reset() {
+	*x = SipInfo{}
+	mi := &file_livekit_models_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SipInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SipInfo) ProtoMessage() {}
+
+func (x *SipInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_models_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SipInfo.ProtoReflect.Descriptor instead.
+func (*SipInfo) Descriptor() ([]byte, []int) {
+	return file_livekit_models_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *SipInfo) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+func (x *SipInfo) GetBody() []byte {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
 type Transcription struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Participant that got its speech transcribed
@@ -4323,7 +4399,7 @@ type Transcription struct {
 
 func (x *Transcription) Reset() {
 	*x = Transcription{}
-	mi := &file_livekit_models_proto_msgTypes[27]
+	mi := &file_livekit_models_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4335,7 +4411,7 @@ func (x *Transcription) String() string {
 func (*Transcription) ProtoMessage() {}
 
 func (x *Transcription) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[27]
+	mi := &file_livekit_models_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4348,7 +4424,7 @@ func (x *Transcription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transcription.ProtoReflect.Descriptor instead.
 func (*Transcription) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{27}
+	return file_livekit_models_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Transcription) GetTranscribedParticipantIdentity() string {
@@ -4386,7 +4462,7 @@ type TranscriptionSegment struct {
 
 func (x *TranscriptionSegment) Reset() {
 	*x = TranscriptionSegment{}
-	mi := &file_livekit_models_proto_msgTypes[28]
+	mi := &file_livekit_models_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4398,7 +4474,7 @@ func (x *TranscriptionSegment) String() string {
 func (*TranscriptionSegment) ProtoMessage() {}
 
 func (x *TranscriptionSegment) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[28]
+	mi := &file_livekit_models_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4411,7 +4487,7 @@ func (x *TranscriptionSegment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TranscriptionSegment.ProtoReflect.Descriptor instead.
 func (*TranscriptionSegment) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{28}
+	return file_livekit_models_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *TranscriptionSegment) GetId() string {
@@ -4470,7 +4546,7 @@ type ChatMessage struct {
 
 func (x *ChatMessage) Reset() {
 	*x = ChatMessage{}
-	mi := &file_livekit_models_proto_msgTypes[29]
+	mi := &file_livekit_models_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4482,7 +4558,7 @@ func (x *ChatMessage) String() string {
 func (*ChatMessage) ProtoMessage() {}
 
 func (x *ChatMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[29]
+	mi := &file_livekit_models_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4495,7 +4571,7 @@ func (x *ChatMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatMessage.ProtoReflect.Descriptor instead.
 func (*ChatMessage) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{29}
+	return file_livekit_models_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ChatMessage) GetId() string {
@@ -4555,7 +4631,7 @@ type RpcRequest struct {
 
 func (x *RpcRequest) Reset() {
 	*x = RpcRequest{}
-	mi := &file_livekit_models_proto_msgTypes[30]
+	mi := &file_livekit_models_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4567,7 +4643,7 @@ func (x *RpcRequest) String() string {
 func (*RpcRequest) ProtoMessage() {}
 
 func (x *RpcRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[30]
+	mi := &file_livekit_models_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4580,7 +4656,7 @@ func (x *RpcRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RpcRequest.ProtoReflect.Descriptor instead.
 func (*RpcRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{30}
+	return file_livekit_models_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RpcRequest) GetId() string {
@@ -4634,7 +4710,7 @@ type RpcAck struct {
 
 func (x *RpcAck) Reset() {
 	*x = RpcAck{}
-	mi := &file_livekit_models_proto_msgTypes[31]
+	mi := &file_livekit_models_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4646,7 +4722,7 @@ func (x *RpcAck) String() string {
 func (*RpcAck) ProtoMessage() {}
 
 func (x *RpcAck) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[31]
+	mi := &file_livekit_models_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4659,7 +4735,7 @@ func (x *RpcAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RpcAck.ProtoReflect.Descriptor instead.
 func (*RpcAck) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{31}
+	return file_livekit_models_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RpcAck) GetRequestId() string {
@@ -4684,7 +4760,7 @@ type RpcResponse struct {
 
 func (x *RpcResponse) Reset() {
 	*x = RpcResponse{}
-	mi := &file_livekit_models_proto_msgTypes[32]
+	mi := &file_livekit_models_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4696,7 +4772,7 @@ func (x *RpcResponse) String() string {
 func (*RpcResponse) ProtoMessage() {}
 
 func (x *RpcResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[32]
+	mi := &file_livekit_models_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4709,7 +4785,7 @@ func (x *RpcResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RpcResponse.ProtoReflect.Descriptor instead.
 func (*RpcResponse) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{32}
+	return file_livekit_models_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RpcResponse) GetRequestId() string {
@@ -4787,7 +4863,7 @@ type RpcError struct {
 
 func (x *RpcError) Reset() {
 	*x = RpcError{}
-	mi := &file_livekit_models_proto_msgTypes[33]
+	mi := &file_livekit_models_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4799,7 +4875,7 @@ func (x *RpcError) String() string {
 func (*RpcError) ProtoMessage() {}
 
 func (x *RpcError) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[33]
+	mi := &file_livekit_models_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4812,7 +4888,7 @@ func (x *RpcError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RpcError.ProtoReflect.Descriptor instead.
 func (*RpcError) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{33}
+	return file_livekit_models_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RpcError) GetCode() uint32 {
@@ -4847,7 +4923,7 @@ type ParticipantTracks struct {
 
 func (x *ParticipantTracks) Reset() {
 	*x = ParticipantTracks{}
-	mi := &file_livekit_models_proto_msgTypes[34]
+	mi := &file_livekit_models_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4859,7 +4935,7 @@ func (x *ParticipantTracks) String() string {
 func (*ParticipantTracks) ProtoMessage() {}
 
 func (x *ParticipantTracks) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[34]
+	mi := &file_livekit_models_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4872,7 +4948,7 @@ func (x *ParticipantTracks) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ParticipantTracks.ProtoReflect.Descriptor instead.
 func (*ParticipantTracks) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{34}
+	return file_livekit_models_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ParticipantTracks) GetParticipantSid() string {
@@ -4906,7 +4982,7 @@ type ServerInfo struct {
 
 func (x *ServerInfo) Reset() {
 	*x = ServerInfo{}
-	mi := &file_livekit_models_proto_msgTypes[35]
+	mi := &file_livekit_models_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4918,7 +4994,7 @@ func (x *ServerInfo) String() string {
 func (*ServerInfo) ProtoMessage() {}
 
 func (x *ServerInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[35]
+	mi := &file_livekit_models_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4931,7 +5007,7 @@ func (x *ServerInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServerInfo.ProtoReflect.Descriptor instead.
 func (*ServerInfo) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{35}
+	return file_livekit_models_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ServerInfo) GetEdition() ServerInfo_Edition {
@@ -5011,7 +5087,7 @@ type ClientInfo struct {
 
 func (x *ClientInfo) Reset() {
 	*x = ClientInfo{}
-	mi := &file_livekit_models_proto_msgTypes[36]
+	mi := &file_livekit_models_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5023,7 +5099,7 @@ func (x *ClientInfo) String() string {
 func (*ClientInfo) ProtoMessage() {}
 
 func (x *ClientInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[36]
+	mi := &file_livekit_models_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5036,7 +5112,7 @@ func (x *ClientInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientInfo.ProtoReflect.Descriptor instead.
 func (*ClientInfo) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{36}
+	return file_livekit_models_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ClientInfo) GetSdk() ClientInfo_SDK {
@@ -5144,7 +5220,7 @@ type ClientConfiguration struct {
 
 func (x *ClientConfiguration) Reset() {
 	*x = ClientConfiguration{}
-	mi := &file_livekit_models_proto_msgTypes[37]
+	mi := &file_livekit_models_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5156,7 +5232,7 @@ func (x *ClientConfiguration) String() string {
 func (*ClientConfiguration) ProtoMessage() {}
 
 func (x *ClientConfiguration) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[37]
+	mi := &file_livekit_models_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5169,7 +5245,7 @@ func (x *ClientConfiguration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientConfiguration.ProtoReflect.Descriptor instead.
 func (*ClientConfiguration) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{37}
+	return file_livekit_models_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ClientConfiguration) GetVideo() *VideoConfiguration {
@@ -5216,7 +5292,7 @@ type VideoConfiguration struct {
 
 func (x *VideoConfiguration) Reset() {
 	*x = VideoConfiguration{}
-	mi := &file_livekit_models_proto_msgTypes[38]
+	mi := &file_livekit_models_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5228,7 +5304,7 @@ func (x *VideoConfiguration) String() string {
 func (*VideoConfiguration) ProtoMessage() {}
 
 func (x *VideoConfiguration) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[38]
+	mi := &file_livekit_models_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5241,7 +5317,7 @@ func (x *VideoConfiguration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VideoConfiguration.ProtoReflect.Descriptor instead.
 func (*VideoConfiguration) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{38}
+	return file_livekit_models_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *VideoConfiguration) GetHardwareEncoder() ClientConfigSetting {
@@ -5263,7 +5339,7 @@ type DisabledCodecs struct {
 
 func (x *DisabledCodecs) Reset() {
 	*x = DisabledCodecs{}
-	mi := &file_livekit_models_proto_msgTypes[39]
+	mi := &file_livekit_models_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5275,7 +5351,7 @@ func (x *DisabledCodecs) String() string {
 func (*DisabledCodecs) ProtoMessage() {}
 
 func (x *DisabledCodecs) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[39]
+	mi := &file_livekit_models_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5288,7 +5364,7 @@ func (x *DisabledCodecs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisabledCodecs.ProtoReflect.Descriptor instead.
 func (*DisabledCodecs) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{39}
+	return file_livekit_models_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *DisabledCodecs) GetCodecs() []*Codec {
@@ -5322,7 +5398,7 @@ type RTPDrift struct {
 
 func (x *RTPDrift) Reset() {
 	*x = RTPDrift{}
-	mi := &file_livekit_models_proto_msgTypes[40]
+	mi := &file_livekit_models_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5334,7 +5410,7 @@ func (x *RTPDrift) String() string {
 func (*RTPDrift) ProtoMessage() {}
 
 func (x *RTPDrift) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[40]
+	mi := &file_livekit_models_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5347,7 +5423,7 @@ func (x *RTPDrift) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RTPDrift.ProtoReflect.Descriptor instead.
 func (*RTPDrift) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{40}
+	return file_livekit_models_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *RTPDrift) GetStartTime() *timestamppb.Timestamp {
@@ -5470,7 +5546,7 @@ type RTPStats struct {
 
 func (x *RTPStats) Reset() {
 	*x = RTPStats{}
-	mi := &file_livekit_models_proto_msgTypes[41]
+	mi := &file_livekit_models_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5482,7 +5558,7 @@ func (x *RTPStats) String() string {
 func (*RTPStats) ProtoMessage() {}
 
 func (x *RTPStats) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[41]
+	mi := &file_livekit_models_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5495,7 +5571,7 @@ func (x *RTPStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RTPStats.ProtoReflect.Descriptor instead.
 func (*RTPStats) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{41}
+	return file_livekit_models_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *RTPStats) GetStartTime() *timestamppb.Timestamp {
@@ -5856,7 +5932,7 @@ type RTCPSenderReportState struct {
 
 func (x *RTCPSenderReportState) Reset() {
 	*x = RTCPSenderReportState{}
-	mi := &file_livekit_models_proto_msgTypes[42]
+	mi := &file_livekit_models_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5868,7 +5944,7 @@ func (x *RTCPSenderReportState) String() string {
 func (*RTCPSenderReportState) ProtoMessage() {}
 
 func (x *RTCPSenderReportState) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[42]
+	mi := &file_livekit_models_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5881,7 +5957,7 @@ func (x *RTCPSenderReportState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RTCPSenderReportState.ProtoReflect.Descriptor instead.
 func (*RTCPSenderReportState) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{42}
+	return file_livekit_models_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *RTCPSenderReportState) GetRtpTimestamp() uint32 {
@@ -5953,7 +6029,7 @@ type RTPForwarderState struct {
 
 func (x *RTPForwarderState) Reset() {
 	*x = RTPForwarderState{}
-	mi := &file_livekit_models_proto_msgTypes[43]
+	mi := &file_livekit_models_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5965,7 +6041,7 @@ func (x *RTPForwarderState) String() string {
 func (*RTPForwarderState) ProtoMessage() {}
 
 func (x *RTPForwarderState) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[43]
+	mi := &file_livekit_models_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5978,7 +6054,7 @@ func (x *RTPForwarderState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RTPForwarderState.ProtoReflect.Descriptor instead.
 func (*RTPForwarderState) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{43}
+	return file_livekit_models_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *RTPForwarderState) GetStarted() bool {
@@ -6075,7 +6151,7 @@ type DependencyDescriptorForwarderState struct {
 
 func (x *DependencyDescriptorForwarderState) Reset() {
 	*x = DependencyDescriptorForwarderState{}
-	mi := &file_livekit_models_proto_msgTypes[44]
+	mi := &file_livekit_models_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6087,7 +6163,7 @@ func (x *DependencyDescriptorForwarderState) String() string {
 func (*DependencyDescriptorForwarderState) ProtoMessage() {}
 
 func (x *DependencyDescriptorForwarderState) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[44]
+	mi := &file_livekit_models_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6100,7 +6176,7 @@ func (x *DependencyDescriptorForwarderState) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use DependencyDescriptorForwarderState.ProtoReflect.Descriptor instead.
 func (*DependencyDescriptorForwarderState) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{44}
+	return file_livekit_models_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *DependencyDescriptorForwarderState) GetExtLastFrameNumber() uint64 {
@@ -6124,7 +6200,7 @@ type RTPMungerState struct {
 
 func (x *RTPMungerState) Reset() {
 	*x = RTPMungerState{}
-	mi := &file_livekit_models_proto_msgTypes[45]
+	mi := &file_livekit_models_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6136,7 +6212,7 @@ func (x *RTPMungerState) String() string {
 func (*RTPMungerState) ProtoMessage() {}
 
 func (x *RTPMungerState) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[45]
+	mi := &file_livekit_models_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6149,7 +6225,7 @@ func (x *RTPMungerState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RTPMungerState.ProtoReflect.Descriptor instead.
 func (*RTPMungerState) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{45}
+	return file_livekit_models_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *RTPMungerState) GetExtLastSequenceNumber() uint64 {
@@ -6209,7 +6285,7 @@ type VP8MungerState struct {
 
 func (x *VP8MungerState) Reset() {
 	*x = VP8MungerState{}
-	mi := &file_livekit_models_proto_msgTypes[46]
+	mi := &file_livekit_models_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6221,7 +6297,7 @@ func (x *VP8MungerState) String() string {
 func (*VP8MungerState) ProtoMessage() {}
 
 func (x *VP8MungerState) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[46]
+	mi := &file_livekit_models_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6234,7 +6310,7 @@ func (x *VP8MungerState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VP8MungerState.ProtoReflect.Descriptor instead.
 func (*VP8MungerState) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{46}
+	return file_livekit_models_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *VP8MungerState) GetExtLastPictureId() int32 {
@@ -6296,7 +6372,7 @@ type TimedVersion struct {
 
 func (x *TimedVersion) Reset() {
 	*x = TimedVersion{}
-	mi := &file_livekit_models_proto_msgTypes[47]
+	mi := &file_livekit_models_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6308,7 +6384,7 @@ func (x *TimedVersion) String() string {
 func (*TimedVersion) ProtoMessage() {}
 
 func (x *TimedVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[47]
+	mi := &file_livekit_models_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6321,7 +6397,7 @@ func (x *TimedVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimedVersion.ProtoReflect.Descriptor instead.
 func (*TimedVersion) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{47}
+	return file_livekit_models_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *TimedVersion) GetUnixMicro() int64 {
@@ -6346,7 +6422,7 @@ type DataStream struct {
 
 func (x *DataStream) Reset() {
 	*x = DataStream{}
-	mi := &file_livekit_models_proto_msgTypes[48]
+	mi := &file_livekit_models_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6358,7 +6434,7 @@ func (x *DataStream) String() string {
 func (*DataStream) ProtoMessage() {}
 
 func (x *DataStream) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[48]
+	mi := &file_livekit_models_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6371,7 +6447,7 @@ func (x *DataStream) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataStream.ProtoReflect.Descriptor instead.
 func (*DataStream) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49}
 }
 
 type FilterParams struct {
@@ -6384,7 +6460,7 @@ type FilterParams struct {
 
 func (x *FilterParams) Reset() {
 	*x = FilterParams{}
-	mi := &file_livekit_models_proto_msgTypes[49]
+	mi := &file_livekit_models_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6396,7 +6472,7 @@ func (x *FilterParams) String() string {
 func (*FilterParams) ProtoMessage() {}
 
 func (x *FilterParams) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[49]
+	mi := &file_livekit_models_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6409,7 +6485,7 @@ func (x *FilterParams) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FilterParams.ProtoReflect.Descriptor instead.
 func (*FilterParams) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{49}
+	return file_livekit_models_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *FilterParams) GetIncludeEvents() []string {
@@ -6437,7 +6513,7 @@ type WebhookConfig struct {
 
 func (x *WebhookConfig) Reset() {
 	*x = WebhookConfig{}
-	mi := &file_livekit_models_proto_msgTypes[50]
+	mi := &file_livekit_models_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6449,7 +6525,7 @@ func (x *WebhookConfig) String() string {
 func (*WebhookConfig) ProtoMessage() {}
 
 func (x *WebhookConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[50]
+	mi := &file_livekit_models_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6462,7 +6538,7 @@ func (x *WebhookConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebhookConfig.ProtoReflect.Descriptor instead.
 func (*WebhookConfig) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{50}
+	return file_livekit_models_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *WebhookConfig) GetUrl() string {
@@ -6496,7 +6572,7 @@ type SubscribedAudioCodec struct {
 
 func (x *SubscribedAudioCodec) Reset() {
 	*x = SubscribedAudioCodec{}
-	mi := &file_livekit_models_proto_msgTypes[51]
+	mi := &file_livekit_models_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6508,7 +6584,7 @@ func (x *SubscribedAudioCodec) String() string {
 func (*SubscribedAudioCodec) ProtoMessage() {}
 
 func (x *SubscribedAudioCodec) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[51]
+	mi := &file_livekit_models_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6521,7 +6597,7 @@ func (x *SubscribedAudioCodec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubscribedAudioCodec.ProtoReflect.Descriptor instead.
 func (*SubscribedAudioCodec) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{51}
+	return file_livekit_models_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *SubscribedAudioCodec) GetCodec() string {
@@ -6552,7 +6628,7 @@ type DataStream_TextHeader struct {
 
 func (x *DataStream_TextHeader) Reset() {
 	*x = DataStream_TextHeader{}
-	mi := &file_livekit_models_proto_msgTypes[54]
+	mi := &file_livekit_models_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6564,7 +6640,7 @@ func (x *DataStream_TextHeader) String() string {
 func (*DataStream_TextHeader) ProtoMessage() {}
 
 func (x *DataStream_TextHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[54]
+	mi := &file_livekit_models_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6577,7 +6653,7 @@ func (x *DataStream_TextHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataStream_TextHeader.ProtoReflect.Descriptor instead.
 func (*DataStream_TextHeader) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48, 0}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49, 0}
 }
 
 func (x *DataStream_TextHeader) GetOperationType() DataStream_OperationType {
@@ -6625,7 +6701,7 @@ type DataStream_ByteHeader struct {
 
 func (x *DataStream_ByteHeader) Reset() {
 	*x = DataStream_ByteHeader{}
-	mi := &file_livekit_models_proto_msgTypes[55]
+	mi := &file_livekit_models_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6637,7 +6713,7 @@ func (x *DataStream_ByteHeader) String() string {
 func (*DataStream_ByteHeader) ProtoMessage() {}
 
 func (x *DataStream_ByteHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[55]
+	mi := &file_livekit_models_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6650,7 +6726,7 @@ func (x *DataStream_ByteHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataStream_ByteHeader.ProtoReflect.Descriptor instead.
 func (*DataStream_ByteHeader) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48, 1}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49, 1}
 }
 
 func (x *DataStream_ByteHeader) GetName() string {
@@ -6687,7 +6763,7 @@ type DataStream_Header struct {
 
 func (x *DataStream_Header) Reset() {
 	*x = DataStream_Header{}
-	mi := &file_livekit_models_proto_msgTypes[56]
+	mi := &file_livekit_models_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6699,7 +6775,7 @@ func (x *DataStream_Header) String() string {
 func (*DataStream_Header) ProtoMessage() {}
 
 func (x *DataStream_Header) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[56]
+	mi := &file_livekit_models_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6712,7 +6788,7 @@ func (x *DataStream_Header) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataStream_Header.ProtoReflect.Descriptor instead.
 func (*DataStream_Header) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48, 2}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49, 2}
 }
 
 func (x *DataStream_Header) GetStreamId() string {
@@ -6834,7 +6910,7 @@ type DataStream_Chunk struct {
 
 func (x *DataStream_Chunk) Reset() {
 	*x = DataStream_Chunk{}
-	mi := &file_livekit_models_proto_msgTypes[57]
+	mi := &file_livekit_models_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6846,7 +6922,7 @@ func (x *DataStream_Chunk) String() string {
 func (*DataStream_Chunk) ProtoMessage() {}
 
 func (x *DataStream_Chunk) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[57]
+	mi := &file_livekit_models_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6859,7 +6935,7 @@ func (x *DataStream_Chunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataStream_Chunk.ProtoReflect.Descriptor instead.
 func (*DataStream_Chunk) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48, 3}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49, 3}
 }
 
 func (x *DataStream_Chunk) GetStreamId() string {
@@ -6909,7 +6985,7 @@ type DataStream_Trailer struct {
 
 func (x *DataStream_Trailer) Reset() {
 	*x = DataStream_Trailer{}
-	mi := &file_livekit_models_proto_msgTypes[58]
+	mi := &file_livekit_models_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6921,7 +6997,7 @@ func (x *DataStream_Trailer) String() string {
 func (*DataStream_Trailer) ProtoMessage() {}
 
 func (x *DataStream_Trailer) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[58]
+	mi := &file_livekit_models_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6934,7 +7010,7 @@ func (x *DataStream_Trailer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataStream_Trailer.ProtoReflect.Descriptor instead.
 func (*DataStream_Trailer) Descriptor() ([]byte, []int) {
-	return file_livekit_models_proto_rawDescGZIP(), []int{48, 4}
+	return file_livekit_models_proto_rawDescGZIP(), []int{49, 4}
 }
 
 func (x *DataStream_Trailer) GetStreamId() string {
@@ -7182,7 +7258,7 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\vMODE_UNUSED\x10\x00\x12 \n" +
 	"\x1cONE_SPATIAL_LAYER_PER_STREAM\x10\x01\x12&\n" +
 	"\"MULTIPLE_SPATIAL_LAYERS_PER_STREAM\x10\x02\x123\n" +
-	"/ONE_SPATIAL_LAYER_PER_STREAM_INCOMPLETE_RTCP_SR\x10\x03\"\x8c\b\n" +
+	"/ONE_SPATIAL_LAYER_PER_STREAM_INCOMPLETE_RTCP_SR\x10\x03\"\xbb\b\n" +
 	"\n" +
 	"DataPacket\x120\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x18.livekit.DataPacket.KindB\x02\x18\x01R\x04kind\x121\n" +
@@ -7202,7 +7278,8 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\rstream_header\x18\r \x01(\v2\x1a.livekit.DataStream.HeaderH\x00R\fstreamHeader\x12>\n" +
 	"\fstream_chunk\x18\x0e \x01(\v2\x19.livekit.DataStream.ChunkH\x00R\vstreamChunk\x12D\n" +
 	"\x0estream_trailer\x18\x0f \x01(\v2\x1b.livekit.DataStream.TrailerH\x00R\rstreamTrailer\x12E\n" +
-	"\x10encrypted_packet\x18\x12 \x01(\v2\x18.livekit.EncryptedPacketH\x00R\x0fencryptedPacket\x12\x1a\n" +
+	"\x10encrypted_packet\x18\x12 \x01(\v2\x18.livekit.EncryptedPacketH\x00R\x0fencryptedPacket\x12-\n" +
+	"\bsip_info\x18d \x01(\v2\x10.livekit.SipInfoH\x00R\asipInfo\x12\x1a\n" +
 	"\bsequence\x18\x10 \x01(\rR\bsequence\x12'\n" +
 	"\x0fparticipant_sid\x18\x11 \x01(\tR\x0eparticipantSid\"\x1f\n" +
 	"\x04Kind\x12\f\n" +
@@ -7251,7 +7328,10 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\t_end_time\"3\n" +
 	"\aSipDTMF\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\rR\x04code\x12\x14\n" +
-	"\x05digit\x18\x04 \x01(\tR\x05digit\"\xbb\x01\n" +
+	"\x05digit\x18\x04 \x01(\tR\x05digit\"@\n" +
+	"\aSipInfo\x12!\n" +
+	"\fcontent_type\x18\x01 \x01(\tR\vcontentType\x12\x12\n" +
+	"\x04body\x18\x02 \x01(\fR\x04body\"\xbb\x01\n" +
 	"\rTranscription\x12H\n" +
 	" transcribed_participant_identity\x18\x02 \x01(\tR\x1etranscribedParticipantIdentity\x12%\n" +
 	"\btrack_id\x18\x03 \x01(\tB\n" +
@@ -7685,7 +7765,7 @@ func file_livekit_models_proto_rawDescGZIP() []byte {
 }
 
 var file_livekit_models_proto_enumTypes = make([]protoimpl.EnumInfo, 29)
-var file_livekit_models_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
+var file_livekit_models_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_livekit_models_proto_goTypes = []any{
 	(AudioCodec)(0),                                      // 0: livekit.AudioCodec
 	(VideoCodec)(0),                                      // 1: livekit.VideoCodec
@@ -7743,52 +7823,53 @@ var file_livekit_models_proto_goTypes = []any{
 	(*SpeakerInfo)(nil),                                  // 53: livekit.SpeakerInfo
 	(*UserPacket)(nil),                                   // 54: livekit.UserPacket
 	(*SipDTMF)(nil),                                      // 55: livekit.SipDTMF
-	(*Transcription)(nil),                                // 56: livekit.Transcription
-	(*TranscriptionSegment)(nil),                         // 57: livekit.TranscriptionSegment
-	(*ChatMessage)(nil),                                  // 58: livekit.ChatMessage
-	(*RpcRequest)(nil),                                   // 59: livekit.RpcRequest
-	(*RpcAck)(nil),                                       // 60: livekit.RpcAck
-	(*RpcResponse)(nil),                                  // 61: livekit.RpcResponse
-	(*RpcError)(nil),                                     // 62: livekit.RpcError
-	(*ParticipantTracks)(nil),                            // 63: livekit.ParticipantTracks
-	(*ServerInfo)(nil),                                   // 64: livekit.ServerInfo
-	(*ClientInfo)(nil),                                   // 65: livekit.ClientInfo
-	(*ClientConfiguration)(nil),                          // 66: livekit.ClientConfiguration
-	(*VideoConfiguration)(nil),                           // 67: livekit.VideoConfiguration
-	(*DisabledCodecs)(nil),                               // 68: livekit.DisabledCodecs
-	(*RTPDrift)(nil),                                     // 69: livekit.RTPDrift
-	(*RTPStats)(nil),                                     // 70: livekit.RTPStats
-	(*RTCPSenderReportState)(nil),                        // 71: livekit.RTCPSenderReportState
-	(*RTPForwarderState)(nil),                            // 72: livekit.RTPForwarderState
-	(*DependencyDescriptorForwarderState)(nil),           // 73: livekit.DependencyDescriptorForwarderState
-	(*RTPMungerState)(nil),                               // 74: livekit.RTPMungerState
-	(*VP8MungerState)(nil),                               // 75: livekit.VP8MungerState
-	(*TimedVersion)(nil),                                 // 76: livekit.TimedVersion
-	(*DataStream)(nil),                                   // 77: livekit.DataStream
-	(*FilterParams)(nil),                                 // 78: livekit.FilterParams
-	(*WebhookConfig)(nil),                                // 79: livekit.WebhookConfig
-	(*SubscribedAudioCodec)(nil),                         // 80: livekit.SubscribedAudioCodec
-	nil,                                                  // 81: livekit.ParticipantInfo.AttributesEntry
-	nil,                                                  // 82: livekit.RTPStats.GapHistogramEntry
-	(*DataStream_TextHeader)(nil),                        // 83: livekit.DataStream.TextHeader
-	(*DataStream_ByteHeader)(nil),                        // 84: livekit.DataStream.ByteHeader
-	(*DataStream_Header)(nil),                            // 85: livekit.DataStream.Header
-	(*DataStream_Chunk)(nil),                             // 86: livekit.DataStream.Chunk
-	(*DataStream_Trailer)(nil),                           // 87: livekit.DataStream.Trailer
-	nil,                                                  // 88: livekit.DataStream.Header.AttributesEntry
-	nil,                                                  // 89: livekit.DataStream.Trailer.AttributesEntry
-	(*MetricsBatch)(nil),                                 // 90: livekit.MetricsBatch
-	(*timestamppb.Timestamp)(nil),                        // 91: google.protobuf.Timestamp
+	(*SipInfo)(nil),                                      // 56: livekit.SipInfo
+	(*Transcription)(nil),                                // 57: livekit.Transcription
+	(*TranscriptionSegment)(nil),                         // 58: livekit.TranscriptionSegment
+	(*ChatMessage)(nil),                                  // 59: livekit.ChatMessage
+	(*RpcRequest)(nil),                                   // 60: livekit.RpcRequest
+	(*RpcAck)(nil),                                       // 61: livekit.RpcAck
+	(*RpcResponse)(nil),                                  // 62: livekit.RpcResponse
+	(*RpcError)(nil),                                     // 63: livekit.RpcError
+	(*ParticipantTracks)(nil),                            // 64: livekit.ParticipantTracks
+	(*ServerInfo)(nil),                                   // 65: livekit.ServerInfo
+	(*ClientInfo)(nil),                                   // 66: livekit.ClientInfo
+	(*ClientConfiguration)(nil),                          // 67: livekit.ClientConfiguration
+	(*VideoConfiguration)(nil),                           // 68: livekit.VideoConfiguration
+	(*DisabledCodecs)(nil),                               // 69: livekit.DisabledCodecs
+	(*RTPDrift)(nil),                                     // 70: livekit.RTPDrift
+	(*RTPStats)(nil),                                     // 71: livekit.RTPStats
+	(*RTCPSenderReportState)(nil),                        // 72: livekit.RTCPSenderReportState
+	(*RTPForwarderState)(nil),                            // 73: livekit.RTPForwarderState
+	(*DependencyDescriptorForwarderState)(nil),           // 74: livekit.DependencyDescriptorForwarderState
+	(*RTPMungerState)(nil),                               // 75: livekit.RTPMungerState
+	(*VP8MungerState)(nil),                               // 76: livekit.VP8MungerState
+	(*TimedVersion)(nil),                                 // 77: livekit.TimedVersion
+	(*DataStream)(nil),                                   // 78: livekit.DataStream
+	(*FilterParams)(nil),                                 // 79: livekit.FilterParams
+	(*WebhookConfig)(nil),                                // 80: livekit.WebhookConfig
+	(*SubscribedAudioCodec)(nil),                         // 81: livekit.SubscribedAudioCodec
+	nil,                                                  // 82: livekit.ParticipantInfo.AttributesEntry
+	nil,                                                  // 83: livekit.RTPStats.GapHistogramEntry
+	(*DataStream_TextHeader)(nil),                        // 84: livekit.DataStream.TextHeader
+	(*DataStream_ByteHeader)(nil),                        // 85: livekit.DataStream.ByteHeader
+	(*DataStream_Header)(nil),                            // 86: livekit.DataStream.Header
+	(*DataStream_Chunk)(nil),                             // 87: livekit.DataStream.Chunk
+	(*DataStream_Trailer)(nil),                           // 88: livekit.DataStream.Trailer
+	nil,                                                  // 89: livekit.DataStream.Header.AttributesEntry
+	nil,                                                  // 90: livekit.DataStream.Trailer.AttributesEntry
+	(*MetricsBatch)(nil),                                 // 91: livekit.MetricsBatch
+	(*timestamppb.Timestamp)(nil),                        // 92: google.protobuf.Timestamp
 }
 var file_livekit_models_proto_depIdxs = []int32{
 	33, // 0: livekit.Room.enabled_codecs:type_name -> livekit.Codec
-	76, // 1: livekit.Room.version:type_name -> livekit.TimedVersion
+	77, // 1: livekit.Room.version:type_name -> livekit.TimedVersion
 	5,  // 2: livekit.ParticipantPermission.can_publish_sources:type_name -> livekit.TrackSource
 	16, // 3: livekit.ParticipantInfo.state:type_name -> livekit.ParticipantInfo.State
 	39, // 4: livekit.ParticipantInfo.tracks:type_name -> livekit.TrackInfo
 	35, // 5: livekit.ParticipantInfo.permission:type_name -> livekit.ParticipantPermission
 	17, // 6: livekit.ParticipantInfo.kind:type_name -> livekit.ParticipantInfo.Kind
-	81, // 7: livekit.ParticipantInfo.attributes:type_name -> livekit.ParticipantInfo.AttributesEntry
+	82, // 7: livekit.ParticipantInfo.attributes:type_name -> livekit.ParticipantInfo.AttributesEntry
 	10, // 8: livekit.ParticipantInfo.disconnect_reason:type_name -> livekit.DisconnectReason
 	18, // 9: livekit.ParticipantInfo.kind_details:type_name -> livekit.ParticipantInfo.KindDetail
 	40, // 10: livekit.ParticipantInfo.data_tracks:type_name -> livekit.DataTrackInfo
@@ -7800,7 +7881,7 @@ var file_livekit_models_proto_depIdxs = []int32{
 	48, // 16: livekit.TrackInfo.layers:type_name -> livekit.VideoLayer
 	38, // 17: livekit.TrackInfo.codecs:type_name -> livekit.SimulcastCodecInfo
 	19, // 18: livekit.TrackInfo.encryption:type_name -> livekit.Encryption.Type
-	76, // 19: livekit.TrackInfo.version:type_name -> livekit.TimedVersion
+	77, // 19: livekit.TrackInfo.version:type_name -> livekit.TimedVersion
 	14, // 20: livekit.TrackInfo.audio_features:type_name -> livekit.AudioTrackFeature
 	3,  // 21: livekit.TrackInfo.backup_codec_policy:type_name -> livekit.BackupCodecPolicy
 	15, // 22: livekit.TrackInfo.packet_trailer_features:type_name -> livekit.PacketTrailerFeature
@@ -7818,69 +7899,70 @@ var file_livekit_models_proto_depIdxs = []int32{
 	54, // 34: livekit.DataPacket.user:type_name -> livekit.UserPacket
 	52, // 35: livekit.DataPacket.speaker:type_name -> livekit.ActiveSpeakerUpdate
 	55, // 36: livekit.DataPacket.sip_dtmf:type_name -> livekit.SipDTMF
-	56, // 37: livekit.DataPacket.transcription:type_name -> livekit.Transcription
-	90, // 38: livekit.DataPacket.metrics:type_name -> livekit.MetricsBatch
-	58, // 39: livekit.DataPacket.chat_message:type_name -> livekit.ChatMessage
-	59, // 40: livekit.DataPacket.rpc_request:type_name -> livekit.RpcRequest
-	60, // 41: livekit.DataPacket.rpc_ack:type_name -> livekit.RpcAck
-	61, // 42: livekit.DataPacket.rpc_response:type_name -> livekit.RpcResponse
-	85, // 43: livekit.DataPacket.stream_header:type_name -> livekit.DataStream.Header
-	86, // 44: livekit.DataPacket.stream_chunk:type_name -> livekit.DataStream.Chunk
-	87, // 45: livekit.DataPacket.stream_trailer:type_name -> livekit.DataStream.Trailer
+	57, // 37: livekit.DataPacket.transcription:type_name -> livekit.Transcription
+	91, // 38: livekit.DataPacket.metrics:type_name -> livekit.MetricsBatch
+	59, // 39: livekit.DataPacket.chat_message:type_name -> livekit.ChatMessage
+	60, // 40: livekit.DataPacket.rpc_request:type_name -> livekit.RpcRequest
+	61, // 41: livekit.DataPacket.rpc_ack:type_name -> livekit.RpcAck
+	62, // 42: livekit.DataPacket.rpc_response:type_name -> livekit.RpcResponse
+	86, // 43: livekit.DataPacket.stream_header:type_name -> livekit.DataStream.Header
+	87, // 44: livekit.DataPacket.stream_chunk:type_name -> livekit.DataStream.Chunk
+	88, // 45: livekit.DataPacket.stream_trailer:type_name -> livekit.DataStream.Trailer
 	50, // 46: livekit.DataPacket.encrypted_packet:type_name -> livekit.EncryptedPacket
-	19, // 47: livekit.EncryptedPacket.encryption_type:type_name -> livekit.Encryption.Type
-	54, // 48: livekit.EncryptedPacketPayload.user:type_name -> livekit.UserPacket
-	58, // 49: livekit.EncryptedPacketPayload.chat_message:type_name -> livekit.ChatMessage
-	59, // 50: livekit.EncryptedPacketPayload.rpc_request:type_name -> livekit.RpcRequest
-	60, // 51: livekit.EncryptedPacketPayload.rpc_ack:type_name -> livekit.RpcAck
-	61, // 52: livekit.EncryptedPacketPayload.rpc_response:type_name -> livekit.RpcResponse
-	85, // 53: livekit.EncryptedPacketPayload.stream_header:type_name -> livekit.DataStream.Header
-	86, // 54: livekit.EncryptedPacketPayload.stream_chunk:type_name -> livekit.DataStream.Chunk
-	87, // 55: livekit.EncryptedPacketPayload.stream_trailer:type_name -> livekit.DataStream.Trailer
-	53, // 56: livekit.ActiveSpeakerUpdate.speakers:type_name -> livekit.SpeakerInfo
-	57, // 57: livekit.Transcription.segments:type_name -> livekit.TranscriptionSegment
-	62, // 58: livekit.RpcResponse.error:type_name -> livekit.RpcError
-	24, // 59: livekit.ServerInfo.edition:type_name -> livekit.ServerInfo.Edition
-	25, // 60: livekit.ClientInfo.sdk:type_name -> livekit.ClientInfo.SDK
-	26, // 61: livekit.ClientInfo.capabilities:type_name -> livekit.ClientInfo.Capability
-	67, // 62: livekit.ClientConfiguration.video:type_name -> livekit.VideoConfiguration
-	67, // 63: livekit.ClientConfiguration.screen:type_name -> livekit.VideoConfiguration
-	9,  // 64: livekit.ClientConfiguration.resume_connection:type_name -> livekit.ClientConfigSetting
-	68, // 65: livekit.ClientConfiguration.disabled_codecs:type_name -> livekit.DisabledCodecs
-	9,  // 66: livekit.ClientConfiguration.force_relay:type_name -> livekit.ClientConfigSetting
-	9,  // 67: livekit.VideoConfiguration.hardware_encoder:type_name -> livekit.ClientConfigSetting
-	33, // 68: livekit.DisabledCodecs.codecs:type_name -> livekit.Codec
-	33, // 69: livekit.DisabledCodecs.publish:type_name -> livekit.Codec
-	91, // 70: livekit.RTPDrift.start_time:type_name -> google.protobuf.Timestamp
-	91, // 71: livekit.RTPDrift.end_time:type_name -> google.protobuf.Timestamp
-	91, // 72: livekit.RTPStats.start_time:type_name -> google.protobuf.Timestamp
-	91, // 73: livekit.RTPStats.end_time:type_name -> google.protobuf.Timestamp
-	82, // 74: livekit.RTPStats.gap_histogram:type_name -> livekit.RTPStats.GapHistogramEntry
-	91, // 75: livekit.RTPStats.last_pli:type_name -> google.protobuf.Timestamp
-	91, // 76: livekit.RTPStats.last_fir:type_name -> google.protobuf.Timestamp
-	91, // 77: livekit.RTPStats.last_key_frame:type_name -> google.protobuf.Timestamp
-	91, // 78: livekit.RTPStats.last_layer_lock_pli:type_name -> google.protobuf.Timestamp
-	69, // 79: livekit.RTPStats.packet_drift:type_name -> livekit.RTPDrift
-	69, // 80: livekit.RTPStats.ntp_report_drift:type_name -> livekit.RTPDrift
-	69, // 81: livekit.RTPStats.rebased_report_drift:type_name -> livekit.RTPDrift
-	69, // 82: livekit.RTPStats.received_report_drift:type_name -> livekit.RTPDrift
-	74, // 83: livekit.RTPForwarderState.rtp_munger:type_name -> livekit.RTPMungerState
-	75, // 84: livekit.RTPForwarderState.vp8_munger:type_name -> livekit.VP8MungerState
-	71, // 85: livekit.RTPForwarderState.sender_report_state:type_name -> livekit.RTCPSenderReportState
-	73, // 86: livekit.RTPForwarderState.dependency_descriptor_forwarder:type_name -> livekit.DependencyDescriptorForwarderState
-	78, // 87: livekit.WebhookConfig.filter_params:type_name -> livekit.FilterParams
-	27, // 88: livekit.DataStream.TextHeader.operation_type:type_name -> livekit.DataStream.OperationType
-	19, // 89: livekit.DataStream.Header.encryption_type:type_name -> livekit.Encryption.Type
-	88, // 90: livekit.DataStream.Header.attributes:type_name -> livekit.DataStream.Header.AttributesEntry
-	83, // 91: livekit.DataStream.Header.text_header:type_name -> livekit.DataStream.TextHeader
-	84, // 92: livekit.DataStream.Header.byte_header:type_name -> livekit.DataStream.ByteHeader
-	28, // 93: livekit.DataStream.Header.compression:type_name -> livekit.DataStream.CompressionType
-	89, // 94: livekit.DataStream.Trailer.attributes:type_name -> livekit.DataStream.Trailer.AttributesEntry
-	95, // [95:95] is the sub-list for method output_type
-	95, // [95:95] is the sub-list for method input_type
-	95, // [95:95] is the sub-list for extension type_name
-	95, // [95:95] is the sub-list for extension extendee
-	0,  // [0:95] is the sub-list for field type_name
+	56, // 47: livekit.DataPacket.sip_info:type_name -> livekit.SipInfo
+	19, // 48: livekit.EncryptedPacket.encryption_type:type_name -> livekit.Encryption.Type
+	54, // 49: livekit.EncryptedPacketPayload.user:type_name -> livekit.UserPacket
+	59, // 50: livekit.EncryptedPacketPayload.chat_message:type_name -> livekit.ChatMessage
+	60, // 51: livekit.EncryptedPacketPayload.rpc_request:type_name -> livekit.RpcRequest
+	61, // 52: livekit.EncryptedPacketPayload.rpc_ack:type_name -> livekit.RpcAck
+	62, // 53: livekit.EncryptedPacketPayload.rpc_response:type_name -> livekit.RpcResponse
+	86, // 54: livekit.EncryptedPacketPayload.stream_header:type_name -> livekit.DataStream.Header
+	87, // 55: livekit.EncryptedPacketPayload.stream_chunk:type_name -> livekit.DataStream.Chunk
+	88, // 56: livekit.EncryptedPacketPayload.stream_trailer:type_name -> livekit.DataStream.Trailer
+	53, // 57: livekit.ActiveSpeakerUpdate.speakers:type_name -> livekit.SpeakerInfo
+	58, // 58: livekit.Transcription.segments:type_name -> livekit.TranscriptionSegment
+	63, // 59: livekit.RpcResponse.error:type_name -> livekit.RpcError
+	24, // 60: livekit.ServerInfo.edition:type_name -> livekit.ServerInfo.Edition
+	25, // 61: livekit.ClientInfo.sdk:type_name -> livekit.ClientInfo.SDK
+	26, // 62: livekit.ClientInfo.capabilities:type_name -> livekit.ClientInfo.Capability
+	68, // 63: livekit.ClientConfiguration.video:type_name -> livekit.VideoConfiguration
+	68, // 64: livekit.ClientConfiguration.screen:type_name -> livekit.VideoConfiguration
+	9,  // 65: livekit.ClientConfiguration.resume_connection:type_name -> livekit.ClientConfigSetting
+	69, // 66: livekit.ClientConfiguration.disabled_codecs:type_name -> livekit.DisabledCodecs
+	9,  // 67: livekit.ClientConfiguration.force_relay:type_name -> livekit.ClientConfigSetting
+	9,  // 68: livekit.VideoConfiguration.hardware_encoder:type_name -> livekit.ClientConfigSetting
+	33, // 69: livekit.DisabledCodecs.codecs:type_name -> livekit.Codec
+	33, // 70: livekit.DisabledCodecs.publish:type_name -> livekit.Codec
+	92, // 71: livekit.RTPDrift.start_time:type_name -> google.protobuf.Timestamp
+	92, // 72: livekit.RTPDrift.end_time:type_name -> google.protobuf.Timestamp
+	92, // 73: livekit.RTPStats.start_time:type_name -> google.protobuf.Timestamp
+	92, // 74: livekit.RTPStats.end_time:type_name -> google.protobuf.Timestamp
+	83, // 75: livekit.RTPStats.gap_histogram:type_name -> livekit.RTPStats.GapHistogramEntry
+	92, // 76: livekit.RTPStats.last_pli:type_name -> google.protobuf.Timestamp
+	92, // 77: livekit.RTPStats.last_fir:type_name -> google.protobuf.Timestamp
+	92, // 78: livekit.RTPStats.last_key_frame:type_name -> google.protobuf.Timestamp
+	92, // 79: livekit.RTPStats.last_layer_lock_pli:type_name -> google.protobuf.Timestamp
+	70, // 80: livekit.RTPStats.packet_drift:type_name -> livekit.RTPDrift
+	70, // 81: livekit.RTPStats.ntp_report_drift:type_name -> livekit.RTPDrift
+	70, // 82: livekit.RTPStats.rebased_report_drift:type_name -> livekit.RTPDrift
+	70, // 83: livekit.RTPStats.received_report_drift:type_name -> livekit.RTPDrift
+	75, // 84: livekit.RTPForwarderState.rtp_munger:type_name -> livekit.RTPMungerState
+	76, // 85: livekit.RTPForwarderState.vp8_munger:type_name -> livekit.VP8MungerState
+	72, // 86: livekit.RTPForwarderState.sender_report_state:type_name -> livekit.RTCPSenderReportState
+	74, // 87: livekit.RTPForwarderState.dependency_descriptor_forwarder:type_name -> livekit.DependencyDescriptorForwarderState
+	79, // 88: livekit.WebhookConfig.filter_params:type_name -> livekit.FilterParams
+	27, // 89: livekit.DataStream.TextHeader.operation_type:type_name -> livekit.DataStream.OperationType
+	19, // 90: livekit.DataStream.Header.encryption_type:type_name -> livekit.Encryption.Type
+	89, // 91: livekit.DataStream.Header.attributes:type_name -> livekit.DataStream.Header.AttributesEntry
+	84, // 92: livekit.DataStream.Header.text_header:type_name -> livekit.DataStream.TextHeader
+	85, // 93: livekit.DataStream.Header.byte_header:type_name -> livekit.DataStream.ByteHeader
+	28, // 94: livekit.DataStream.Header.compression:type_name -> livekit.DataStream.CompressionType
+	90, // 95: livekit.DataStream.Trailer.attributes:type_name -> livekit.DataStream.Trailer.AttributesEntry
+	96, // [96:96] is the sub-list for method output_type
+	96, // [96:96] is the sub-list for method input_type
+	96, // [96:96] is the sub-list for extension type_name
+	96, // [96:96] is the sub-list for extension extendee
+	0,  // [0:96] is the sub-list for field type_name
 }
 
 func init() { file_livekit_models_proto_init() }
@@ -7917,6 +7999,7 @@ func file_livekit_models_proto_init() {
 		(*DataPacket_StreamChunk)(nil),
 		(*DataPacket_StreamTrailer)(nil),
 		(*DataPacket_EncryptedPacket)(nil),
+		(*DataPacket_SipInfo)(nil),
 	}
 	file_livekit_models_proto_msgTypes[22].OneofWrappers = []any{
 		(*EncryptedPacketPayload_User)(nil),
@@ -7929,27 +8012,27 @@ func file_livekit_models_proto_init() {
 		(*EncryptedPacketPayload_StreamTrailer)(nil),
 	}
 	file_livekit_models_proto_msgTypes[25].OneofWrappers = []any{}
-	file_livekit_models_proto_msgTypes[29].OneofWrappers = []any{}
-	file_livekit_models_proto_msgTypes[32].OneofWrappers = []any{
+	file_livekit_models_proto_msgTypes[30].OneofWrappers = []any{}
+	file_livekit_models_proto_msgTypes[33].OneofWrappers = []any{
 		(*RpcResponse_Payload)(nil),
 		(*RpcResponse_Error)(nil),
 		(*RpcResponse_CompressedPayload)(nil),
 	}
-	file_livekit_models_proto_msgTypes[43].OneofWrappers = []any{
+	file_livekit_models_proto_msgTypes[44].OneofWrappers = []any{
 		(*RTPForwarderState_Vp8Munger)(nil),
 	}
-	file_livekit_models_proto_msgTypes[56].OneofWrappers = []any{
+	file_livekit_models_proto_msgTypes[57].OneofWrappers = []any{
 		(*DataStream_Header_TextHeader)(nil),
 		(*DataStream_Header_ByteHeader)(nil),
 	}
-	file_livekit_models_proto_msgTypes[57].OneofWrappers = []any{}
+	file_livekit_models_proto_msgTypes[58].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_livekit_models_proto_rawDesc), len(file_livekit_models_proto_rawDesc)),
 			NumEnums:      29,
-			NumMessages:   61,
+			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
