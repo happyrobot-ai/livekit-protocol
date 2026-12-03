@@ -23,6 +23,7 @@ import "livekit_models.proto";
 import "livekit_egress.proto";
 import "livekit_ingress.proto";
 import "livekit_agent.proto";
+import "livekit_sip.proto";
 
 message WebhookEvent {
   // one of room_started, room_finished, participant_joined, participant_left, participant_connection_aborted,
@@ -58,5 +59,9 @@ message WebhookEvent {
   // set when event is room_finished
   RoomEndReason room_end_reason = 13;
 
-  // NEXT_ID: 14
+  // HappyRobot fork-private (100+): set when event is sip_transfer_ended.
+  // Was field 12 on the v1.45.9 fork; upstream now uses 12 for job.
+  SIPTransferInfo sip_transfer_info = 100;
+
+  // NEXT_ID: 14 (HR fork-private: 100+)
 }
