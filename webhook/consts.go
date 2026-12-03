@@ -38,6 +38,7 @@ const (
 	EventRoomStarted                  = "room_started"
 	EventRoomFinished                 = "room_finished"
 	EventParticipantJoined            = "participant_joined"
+	EventParticipantUpdate            = "participant_update"
 	EventParticipantLeft              = "participant_left"
 	EventParticipantConnectionAborted = "participant_connection_aborted"
 	EventTrackPublished               = "track_published"
@@ -50,4 +51,5 @@ const (
 	EventAgentJobPending              = "agent_job_pending"
 	EventAgentJobStarted              = "agent_job_started"
 	EventAgentJobEnded                = "agent_job_ended"
+	EventSIPTransferEnded             = "sip_transfer_ended"
 )
